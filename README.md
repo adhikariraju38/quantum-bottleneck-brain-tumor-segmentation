@@ -28,7 +28,7 @@ BraTS 2020 MRI, and compared it with a classical layer of the same width and wit
 | Quantum vs classical, 10 seeds, 74 held-out patients (per-patient test Dice) | 0.866 vs 0.866; difference +0.0007 (95 % CI −0.0037 to +0.0050), equivalent within ±0.01 |
 | Either bottleneck vs none | no measurable difference (equivalent within ±0.01) |
 | Second cohort, TCGA-LGG, 5-fold patient CV × 2 seeds | 0.774 vs 0.780 (quantum vs classical); equivalent within ±0.02 |
-| Larger circuits (4×8, 8×4, 12×4 qubits × layers) vs classical of the same width | see `results/` (experiment E2) |
+| Larger circuits (4×8, 8×4, 12×4 qubits × layers) vs classical of the same width, 5 seeds | differences +0.0022, +0.0016, +0.0007; all CIs include 0; all equivalent within ±0.01 |
 | Cost of the three defects in our first implementation (2×2×2 factorial, 40 runs) | missing skip connections −0.31 Dice; slice-level split inflated *validation* Dice by about 0.03 but not test Dice; untrained circuit no effect |
 
 The bottleneck sits after global average pooling, so whatever it computes reaches the decoder as the same values at
