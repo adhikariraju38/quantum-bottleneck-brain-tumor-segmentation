@@ -26,9 +26,9 @@ def _style():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.linewidth": 0.6, "axes.edgecolor": "#555555",
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["TeX Gyre Termes", "Nimbus Roman", "Liberation Serif", "DejaVu Serif"], "mathtext.fontset": "stix", "font.size": 8, "axes.linewidth": 0.6, "axes.edgecolor": "#555555",
                          "xtick.color": INK2, "ytick.color": INK2, "axes.labelcolor": INK, "text.color": INK,
-                         "xtick.major.width": 0.6, "ytick.major.width": 0.6, "figure.dpi": 300,
+                         "xtick.major.width": 0.6, "ytick.major.width": 0.6, "figure.dpi": 300, "pdf.fonttype": 42, "ps.fonttype": 42,
                          "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False})
     return plt
 
