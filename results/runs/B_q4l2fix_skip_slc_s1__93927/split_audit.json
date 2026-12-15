@@ -1,0 +1,9 @@
+{
+  "val_patients_in_train": 295,
+  "val_patients": 295,
+  "test_patients_in_train": 0,
+  "test_patients": 74,
+  "train_slices": 32455,
+  "val_slices": 5727,
+  "test_slices": 9698
+}

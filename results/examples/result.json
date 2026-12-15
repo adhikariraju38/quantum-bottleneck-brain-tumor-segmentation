@@ -1,0 +1,57 @@
+{
+  "experiment": "EXAMPLES",
+  "meta": {
+    "time": "2026-12-15 03:54:03",
+    "python": "3.13.16",
+    "platform": "kaggle",
+    "host": "c2a635bf0d00",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "cudnn_benchmark": false,
+    "cudnn_deterministic": false,
+    "CUDA_VISIBLE_DEVICES": null,
+    "torchvision": "0.26.0+cu130",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "huggingface_hub": "1.33.0",
+    "qk_version": "1.0.0",
+    "code_zip_mtime": "1797306741.9221184",
+    "code_hash": "173bfede3ff510c6"
+  },
+  "result": {
+    "seed": 0,
+    "examples": [
+      {
+        "kind": "typical",
+        "patient": 49,
+        "patient_dice": 0.9020148690873828,
+        "idx": 40605
+      },
+      {
+        "kind": "typical",
+        "patient": 198,
+        "patient_dice": 0.9023700035373187,
+        "idx": 14091
+      },
+      {
+        "kind": "typical",
+        "patient": 179,
+        "patient_dice": 0.9032487032487032,
+        "idx": 11366
+      },
+      {
+        "kind": "failure",
+        "patient": 46,
+        "patient_dice": 0.3699078656818701,
+        "idx": 40177
+      },
+      {
+        "kind": "failure",
+        "patient": 48,
+        "patient_dice": 0.5579399141630901,
+        "idx": 40441
+      }
+    ]
+  }
+}

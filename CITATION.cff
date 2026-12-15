@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper."
+title: "Investigating Quantum Bottleneck Effects in Transfer Learning for MRI Brain Tumor Segmentation: code and results"
+license: MIT
+repository-code: "https://github.com/adhikariraju38/quantum-bottleneck-brain-tumor-segmentation"
+authors:
+  - family-names: Gautam
+    given-names: Ganesh
+  - family-names: Sah
+    given-names: Shiv Shankar
+  - family-names: Yadav
+    given-names: Raju Kumar
+  - family-names: Sthapit
+    given-names: Bibha
+  - family-names: Raut
+    given-names: Jyotshna
+preferred-citation:
+  type: article
+  title: "Investigating Quantum Bottleneck Effects in Transfer Learning for MRI Brain Tumor Segmentation"
+  journal: "International Journal of Computing and Digital Systems"
+  year: 2026
+  notes: "Conditionally accepted; revised version under review. Volume, pages and DOI to follow."
+  authors:
+    - family-names: Gautam
+      given-names: Ganesh
+    - family-names: Sah
+      given-names: Shiv Shankar
+    - family-names: Yadav
+      given-names: Raju Kumar
+    - family-names: Sthapit
+      given-names: Bibha
+    - family-names: Raut
+      given-names: Jyotshna

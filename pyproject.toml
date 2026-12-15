@@ -1,0 +1,29 @@
+[project]
+name = "qtl-brain-tumor"
+version = "0.1.0"
+description = "Quantum Transfer Learning at the Bottleneck: a VGG16-U-Net hybrid for MRI brain tumour segmentation"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.2",
+    "pennylane>=0.35",
+    "numpy>=1.26",
+    "h5py>=3.10",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

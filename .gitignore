@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.secrets/
+kaggle/state/
+kaggle/QTL_Revision_code.zip
+data/
