@@ -1,0 +1,46 @@
+\documentclass[border=2pt,tikz]{standalone}
+\usepackage{txfonts}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{encC}{RGB}{66,133,190}
+\definecolor{decC}{RGB}{224,148,62}
+\definecolor{botC}{RGB}{88,168,120}
+\definecolor{skipC}{RGB}{140,140,148}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, >=Stealth,
+  enc/.style={draw=encC, fill=encC!18, line width=.6pt, rounded corners=1.5pt, minimum width=2.5cm, minimum height=0.62cm, align=center},
+  dec/.style={draw=decC, fill=decC!18, line width=.6pt, rounded corners=1.5pt, minimum width=2.5cm, minimum height=0.62cm, align=center},
+  bot/.style={draw=botC, fill=botC!18, line width=.6pt, rounded corners=1.5pt, minimum height=0.62cm, align=center, inner xsep=3pt},
+  io/.style={draw=black!45, fill=black!4, line width=.6pt, rounded corners=1.5pt, minimum height=0.62cm, align=center},
+  skip/.style={->, draw=skipC, line width=.75pt, dashed, dash pattern=on 2pt off 1.6pt}]
+\node[io]  (in) at (-2.6,0) {Input $128^2\times3$\\FLAIR, T1, T1ce};
+\node[enc] (e1) at (0,0)    {VGG block 1\\$64\times128^2$};
+\node[enc] (e2) at (0,-1.0) {VGG block 2\\$128\times64^2$};
+\node[enc] (e3) at (0,-2.0) {VGG block 3\\$256\times32^2$};
+\node[enc] (e4) at (0,-3.0) {VGG block 4\\$512\times16^2$};
+\node[enc] (e5) at (0,-4.0) {VGG block 5\\$512\times8^2$};
+\node[dec] (d1) at (7.2,-3.0) {up + concat + conv\\$256\times16^2$};
+\node[dec] (d2) at (7.2,-2.0) {up + concat + conv\\$128\times32^2$};
+\node[dec] (d3) at (7.2,-1.0) {up + concat + conv\\$64\times64^2$};
+\node[dec] (d4) at (7.2,0)    {up + concat + conv\\$64\times128^2$};
+\node[io]  (hd) at (10.6,0)   {concat $\rightarrow$ $1{\times}1$ conv\\$\rightarrow$ sigmoid mask};
+\node[bot] (gap) at (1.6,-5.2) {GAP\\512};
+\node[bot] (l1)  at (3.3,-5.2) {Linear\\$512{\to}n$};
+\node[bot, minimum width=3.0cm] (b) at (5.6,-5.2) {\textbf{bottleneck} $n{\to}n$\\quantum, classical or none};
+\node[bot] (l2)  at (7.95,-5.2) {Linear\\$n{\to}64$};
+\node[bot] (bc)  at (10.6,-5.2) {broadcast to\\$64\times128^2$};
+\draw[->] (in) -- (e1);
+\foreach \a/\b in {e1/e2,e2/e3,e3/e4,e4/e5} \draw[->] (\a) -- node[right, black!60]{pool} (\b);
+\draw[->] (e5.east) -| node[pos=0.25, below, black!60]{up} (d1.south);
+\foreach \a/\b in {d1/d2,d2/d3,d3/d4} \draw[->] (\a) -- (\b);
+\draw[->] (d4) -- (hd);
+\draw[skip] (e1) -- node[below, black!60]{skip connections (all four removed by defect A3)} (d4);
+\draw[skip] (e2) -- (d3);
+\draw[skip] (e3) -- (d2);
+\draw[skip] (e4) -- (d1);
+\draw[->] (e5.south) |- (gap.west);
+\draw[->] (gap) -- (l1); \draw[->] (l1) -- (b); \draw[->] (b) -- (l2); \draw[->] (l2) -- (bc);
+\draw[->] (bc) -- (hd);
+\node[black!55, align=left, anchor=west] at (-2.9,-4.3) {frozen\\ImageNet};
+\end{tikzpicture}
+\end{document}

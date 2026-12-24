@@ -1,0 +1,65 @@
+\documentclass[border=4pt,tikz]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{txfonts}
+
+\definecolor{encC}{RGB}{ 66,133,190}
+\definecolor{decC}{RGB}{224,148, 62}
+\definecolor{botC}{RGB}{ 88,168,120}
+\definecolor{skipC}{RGB}{140,140,148}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  blk/.style={rounded corners=1.6pt,draw=#1,fill=#1!14,line width=.7pt,
+              minimum width=15mm,minimum height=6.2mm,align=center,text=black},
+  flow/.style={-{Stealth[length=2mm,width=1.6mm]},line width=.75pt,draw=black!62},
+  skip/.style={-{Stealth[length=2mm,width=1.6mm]},line width=.75pt,draw=skipC,dashed,dash pattern=on 2pt off 1.6pt},
+  dim/.style={font=\scriptsize,text=black!55,align=center},
+]
+
+\def\xL{0}      % encoder column
+\def\xR{4.15}   % decoder column
+
+% ---------------- encoder (contracting path) ----------------
+\node[blk=encC] (e1) at (\xL,0)      {Conv $\times$2\\$128^2\!\times\!64$};
+\node[blk=encC] (e2) at (\xL,-1.30)  {Conv $\times$2\\$64^2\!\times\!128$};
+\node[blk=encC] (e3) at (\xL,-2.60)  {Conv $\times$2\\$32^2\!\times\!256$};
+\node[blk=encC] (e4) at (\xL,-3.90)  {Conv $\times$2\\$16^2\!\times\!512$};
+
+% ---------------- bottleneck ----------------
+\node[blk=botC,minimum width=17mm] (bn) at ($(\xL,-5.25)!0.5!(\xR,-5.25)$) {Bottleneck\\$8^2\!\times\!512$};
+
+% ---------------- decoder (expanding path) ----------------
+\node[blk=decC] (d4) at (\xR,-3.90)  {Up + Conv\\$16^2\!\times\!512$};
+\node[blk=decC] (d3) at (\xR,-2.60)  {Up + Conv\\$32^2\!\times\!256$};
+\node[blk=decC] (d2) at (\xR,-1.30)  {Up + Conv\\$64^2\!\times\!128$};
+\node[blk=decC] (d1) at (\xR,0)      {Up + Conv\\$128^2\!\times\!64$};
+
+% ---------------- input / output ----------------
+\node[dim,above=2.4mm of e1] (in)  {\textbf{Input MRI slice}\\$128\times128\times3$};
+\node[dim,above=2.4mm of d1] (out) {\textbf{Segmentation map}\\$128\times128\times1$};
+\draw[flow] (in) -- (e1);
+\draw[flow] (d1) -- (out);
+
+% ---------------- downsampling path ----------------
+\foreach \a/\b in {e1/e2,e2/e3,e3/e4}
+  \draw[flow] (\a) -- node[dim,right=0.4mm,pos=.5] {pool $\downarrow$} (\b);
+\draw[flow] (e4.south) |- ([yshift=3.6mm]bn.north) -- (bn.north);
+
+% ---------------- upsampling path ----------------
+\draw[flow] (bn.north) -- ([yshift=3.6mm]bn.north) -| (d4.south);
+\foreach \a/\b in {d4/d3,d3/d2,d2/d1}
+  \draw[flow] (\a) -- node[dim,left=0.4mm,pos=.5] {up $\uparrow$} (\b);
+
+% ---------------- skip connections ----------------
+\foreach \a/\b in {e1/d1,e2/d2,e3/d3,e4/d4}
+  \draw[skip] (\a) -- (\b);
+\node[dim,text=skipC,fill=white,inner sep=1pt] at ($(e2)!0.5!(d2)$) {skip connection\\(concatenate)};
+
+% ---------------- side labels ----------------
+\node[dim,rotate=90,anchor=south] at ([xshift=-11mm]$(e1)!0.5!(e4)$) {contracting path};
+\node[dim,rotate=-90,anchor=north] at ([xshift=11mm]$(d1)!0.5!(d4)$) {expanding path};
+
+\end{tikzpicture}
+\end{document}

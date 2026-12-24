@@ -1,0 +1,69 @@
+\documentclass[border=1pt,tikz]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usepackage{txfonts}
+
+\definecolor{convC}{RGB}{ 66,133,190}
+\definecolor{poolC}{RGB}{206, 88, 84}
+\definecolor{fcC}{RGB}{150,150,158}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  cv/.style={draw=convC,fill=convC!22,line width=.7pt,minimum width=5.4mm},
+  pl/.style={draw=poolC,fill=poolC!22,line width=.7pt,minimum width=2.6mm},
+  fc/.style={draw=fcC,fill=fcC!18,line width=.7pt,dashed,dash pattern=on 2pt off 1.5pt,
+             minimum width=4.2mm,minimum height=5mm},
+  lbl/.style={font=\scriptsize,text=black!62,align=center},
+  bname/.style={font=\scriptsize\bfseries,text=black!75,align=center},
+  flow/.style={-{Stealth[length=2mm,width=1.6mm]},line width=.7pt,draw=black!55},
+]
+
+% block heights shrink as resolution halves; each block = conv stack + pool
+% #1 x-pos  #2 height(mm)  #3 nconv  #4 channels  #5 resolution  #6 name
+\def\vggblock#1#2#3#4#5#6{%
+  \node[cv,minimum height=#2mm,anchor=center] (#6c) at (#1,0) {};
+  \node[pl,minimum height=#2mm,anchor=west] (#6p) at (#6c.east) {};
+  \node[lbl,anchor=south] at ([yshift=1.0mm]#6c.north) {#4};
+  \node[bname,anchor=north] at (#1,-1.20) {#6};
+  \node[lbl,anchor=north] at (#1,-1.55) {#3 conv\\$#5^2$};
+}
+
+\vggblock{0.00}{20}{2}{64} {128}{block1}
+\vggblock{1.08}{16}{2}{128}{64} {block2}
+\vggblock{2.16}{12}{3}{256}{32} {block3}
+\vggblock{3.24}{8} {3}{512}{16} {block4}
+\vggblock{4.32}{5} {3}{512}{8}  {block5}
+
+% input
+\node[lbl,anchor=east] (inp) at (-0.48,0) {\textbf{Input}\\$128^2\!\times\!3$};
+\draw[flow] (inp.east) -- ([xshift=-0.5mm]block1c.west);
+
+% arrows between blocks
+\foreach \a/\b in {block1/block2,block2/block3,block3/block4,block4/block5}
+  \draw[flow] ([xshift=0.5mm]\a p.east|-0,0) -- ([xshift=-0.5mm]\b c.west|-0,0);
+
+% discarded classifier head
+\node[fc] (f6) at (5.45,0) {};
+\node[fc] (f7) at (5.90,0) {};
+\node[fc] (f8) at (6.35,0) {};
+\draw[flow,draw=fcC] ([xshift=0.5mm]block5p.east|-0,0) -- (f6.west);
+\draw[flow,draw=fcC] (f6) -- (f7);
+\draw[flow,draw=fcC] (f7) -- (f8);
+\node[lbl,text=fcC,anchor=north] at (5.90,-1.20) {fc6--fc8\\\textit{discarded}};
+\node[lbl,text=fcC,anchor=south] at ([yshift=1.2mm]$(f6.north)!0.5!(f8.north)$) {4096\,/\,4096\,/\,1000};
+
+% boundary between what is kept and what is dropped
+\draw[dashed,line width=.6pt,draw=black!45] (5.06,-1.95) -- (5.06,1.30);
+\node[lbl,anchor=south east,text=convC] at (4.98,1.05) {\textbf{used as U-Net encoder}};
+
+% legend
+\node[cv,minimum height=2.6mm,minimum width=2.6mm] (lg1) at (-1.25,-2.45) {};
+\node[lbl,anchor=west] at ([xshift=0.8mm]lg1.east) {conv $3\times3$ + ReLU};
+\node[pl,minimum height=2.6mm,minimum width=2.6mm] (lg2) at (1.50,-2.45) {};
+\node[lbl,anchor=west] at ([xshift=0.8mm]lg2.east) {max-pool $2\times2$};
+\node[fc,minimum height=2.6mm,minimum width=2.6mm] (lg3) at (3.85,-2.45) {};
+\node[lbl,anchor=west] at ([xshift=0.8mm]lg3.east) {fully connected};
+
+\end{tikzpicture}
+\end{document}

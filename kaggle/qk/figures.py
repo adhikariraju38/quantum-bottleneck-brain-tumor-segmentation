@@ -33,11 +33,17 @@ def _style():
     return plt
 
 
+COLW, TEXTW = 3.30, 6.85      # inches: IJCDS column width 3.338 in, text width 6.925 in (US Letter template)
+FS = 7.5                       # smallest text in any figure, at printed size
+
+
 def _out(fig, name):
+    """Saved at exactly the figure size (no tight bbox), so the manuscript can include it at natural size and the
+    text prints at the size set here."""
     d = env.P.results / "FIGURES"
     d.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
-        fig.savefig(d / f"{name}.{ext}", bbox_inches="tight", dpi=300)
+        fig.savefig(d / f"{name}.{ext}", dpi=300)
     print(f"[fig] {d / name}.pdf/.png")
     return d / f"{name}.pdf"
 
@@ -49,33 +55,32 @@ def _grid(ax, axis="y"):
 
 # ------------------------------------------------------------------------------------------------ split diagram
 def fig_split_diagram(n_patients=369, n_test=74, pool_val_frac=0.15):
-    """Schematic of the two partitions used in the revision (to scale by patient count)."""
+    """Schematic of the two partitions (to scale by patient count), drawn at column width."""
     plt = _style()
     from matplotlib.patches import Rectangle
-    fig, axes = plt.subplots(2, 1, figsize=(7.0, 2.6))
+    fig, axes = plt.subplots(2, 1, figsize=(COLW, 2.05), layout="constrained")
     n_pool = n_patients - n_test
     n_val = round(n_pool * pool_val_frac)
     for ax, mode in zip(axes, ("patient", "slice")):
         ax.set_xlim(0, n_patients); ax.set_ylim(0, 1); ax.axis("off")
         if mode == "patient":
             segs = [(0, n_pool - n_val, "#cfe0f5", f"Train: {n_pool - n_val} patients"),
-                    (n_pool - n_val, n_val, "#f7d4c2", f"Val\n{n_val} other\npatients"),
-                    (n_pool, n_test, "#d9d9d9", f"Test (fixed)\n{n_test} unseen\npatients")]
-            title = "(a) Patient-level partition (corrected): no patient crosses any boundary"
+                    (n_pool - n_val, n_val, "#f7d4c2", f"Val\n{n_val}"),
+                    (n_pool, n_test, "#d9d9d9", f"Test\n{n_test} patients")]
+            title = "(a) Patient-level split (corrected)"
         else:
-            segs = [(0, n_pool, "#cfe0f5", f"Train + Val: slices of the same {n_pool} patients, split 85 / 15 by slice"),
-                    (n_pool, n_test, "#d9d9d9", f"Test (fixed)\n{n_test} unseen\npatients")]
-            title = "(b) Slice-level partition (defect A1): every val patient also contributes training slices"
+            segs = [(0, n_pool, "#cfe0f5", f"Train + val: slices of the\nsame {n_pool} patients, 85/15"),
+                    (n_pool, n_test, "#d9d9d9", f"Test\n{n_test} patients")]
+            title = "(b) Slice-level split (defect A1)"
         for x0, w, c, lab in segs:
-            ax.add_patch(Rectangle((x0, 0.15), w, 0.5, facecolor=c, edgecolor="white", lw=2))
-            ax.text(x0 + w / 2, 0.40, lab, ha="center", va="center", fontsize=6.5, color=INK, linespacing=1.1)
+            ax.add_patch(Rectangle((x0, 0.12), w, 0.56, facecolor=c, edgecolor="white", lw=1.5))
+            ax.text(x0 + w / 2, 0.42, lab, ha="center", va="center", fontsize=FS, color=INK, linespacing=1.05)
         if mode == "slice":
             rng = np.random.default_rng(0)
-            xs = rng.uniform(2, n_pool - 2, 90)
-            ax.vlines(xs, 0.17, 0.25, color="#eb6834", lw=0.6)
-            ax.text(n_pool / 2, 0.06, "orange ticks: validation slices, interleaved with training slices of the same patients",
-                    ha="center", va="center", fontsize=6.5, color=INK2)
-        ax.text(0, 0.86, title, fontsize=7.5, ha="left", va="center", color=INK)
+            ax.vlines(rng.uniform(2, n_pool - 2, 60), 0.13, 0.22, color="#eb6834", lw=0.6)
+        ax.text(0, 0.88, title, fontsize=8, ha="left", va="center", color=INK)
+    fig.text(0.01, 0.005, "Orange ticks: validation slices taken from training patients.", fontsize=FS,
+             color=INK2, ha="left", va="bottom")
     return _out(fig, "fig_split_diagram")
 
 
@@ -84,7 +89,7 @@ def fig_defects(e3):
     """(a) waterfall from all three defects to all fixed: test (unseen patients) vs val (what would be reported);
     (b) factorial main effects and interactions on test volumetric Dice with 95 % CIs."""
     plt = _style()
-    fig, (axL, axR) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(TEXTW, 3.0), gridspec_kw={"width_ratios": [1.35, 1]}, layout="constrained")
     steps = e3["waterfall"]
     labels = ["All three\ndefects", "Fix A1\n(patient split)", "+ Fix A2\n(trainable circuit)", "+ Fix A3\n(skips)"]
     for j, (key, col, mk, lab) in enumerate((("val_slice", "#eb6834", "s", "Validation Dice (reported)"),
@@ -98,14 +103,14 @@ def fig_defects(e3):
         for i, m in enumerate(means):
             if np.isfinite(m):   # test Dice sits above validation Dice at every step: label test above, val below
                 axL.annotate(f"{m:.3f}", (i + off, m), xytext=(0, 8 if j else -9), textcoords="offset points",
-                             fontsize=6, color=INK, ha="center", va="center",
+                             fontsize=FS, color=INK, ha="center", va="center",
                              bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85))
-    axL.set_xticks(range(4)); axL.set_xticklabels(labels, fontsize=6.5); axL.set_xlim(-0.45, 3.45)
+    axL.set_xticks(range(4)); axL.set_xticklabels(labels, fontsize=FS); axL.set_xlim(-0.45, 3.45)
     lo_y = min(min(s[k].get("values", [1]) or [1]) for s in steps for k in ("vol", "val_slice"))
     axL.set_ylim(max(0.0, lo_y - 0.06), 0.95)
     axL.set_ylabel("Dice"); _grid(axL)
     axL.set_title("(a) Dice before and after each correction", fontsize=8, loc="left")
-    axL.legend(fontsize=6.5, loc="upper left")
+    axL.legend(fontsize=FS, loc="upper left")
     # (b) effect of fixing each defect, on test Dice (unseen patients) and on validation Dice (what would be reported)
     names = ["A1 split", "A2 circuit", "A3 skips", "A1xA2", "A1xA3", "A2xA3", "A1xA2xA3"]
     y = np.arange(len(names))[::-1]
@@ -124,9 +129,9 @@ def fig_defects(e3):
             axR.plot(e, yi + dy, mk, color=col if main else "white", mec=col, ms=4.5, label=lab if first else None)
             first = False
     axR.axvline(0, color=INK2, lw=0.6, ls="--")
-    axR.set_yticks(y); axR.set_yticklabels([n.replace("x", " x ") for n in names], fontsize=6.5)
+    axR.set_yticks(y); axR.set_yticklabels([n.replace("x", " x ") for n in names], fontsize=FS)
     axR.set_xlabel("Effect of fixing the defect (Dice)"); _grid(axR, "x")
-    axR.legend(fontsize=6.5, loc="lower right")
+    axR.legend(fontsize=FS, loc="lower right")
     axR.set_title(f"(b) Factorial effects, 95 % CI (n = {n_runs} runs)", fontsize=8, loc="left")
     fig.tight_layout()
     return _out(fig, "fig_defects")
@@ -135,28 +140,32 @@ def fig_defects(e3):
 # ------------------------------------------------------------------------------------------------ paired (E1/E4)
 def fig_paired(block, title, name, delta=0.02, contrasts=("quantum-classical", "quantum-none", "classical-none")):
     """One row per contrast: per-unit paired differences (dots), mean with 95 % CI (bar) and the 90 % CI used by
-    TOST (thick bar), against the +/- delta equivalence band."""
+    TOST (thick bar), against the +/- delta equivalence band. Drawn at column width; the numbers sit in the row
+    labels so nothing extends past the figure."""
     plt = _style()
-    fig, ax = plt.subplots(figsize=(3.4, 0.55 + 0.55 * len(contrasts)))
+    fig, ax = plt.subplots(figsize=(COLW, 0.75 + 0.72 * len(contrasts)), layout="constrained")
     ax.axvspan(-delta, delta, color="#f0f0f0", lw=0)
     ax.axvline(0, color=INK2, lw=0.6, ls="--")
+    labels = []
     for k, c in enumerate(contrasts):
         r = block[c]["vol"] if "vol" in block[c] else block[c]
         yi = len(contrasts) - 1 - k
         d = np.asarray(r.get("diffs", []))
         jit = np.random.default_rng(k).uniform(-0.12, 0.12, len(d))
         a = c.split("-")[0]
-        ax.scatter(d, yi + 0.22 + jit * 0.5, s=10, color=COL[a], marker=MARK[a], alpha=0.75, lw=0)
+        ax.scatter(d, yi + 0.24 + jit * 0.5, s=10, color=COL[a], marker=MARK[a], alpha=0.75, lw=0)
+        lab = c.replace("-", " − ").title()
         if "ci95" in r:
             ax.plot(r["ci95"], [yi, yi], color=INK, lw=0.9)
             ax.plot(r["ci90"], [yi, yi], color=INK, lw=2.6, solid_capstyle="butt")
             ax.plot(r["mean"], yi, "o", color="white", mec=INK, ms=4.5, mew=1)
             eq = r.get(f"tost_{delta:g}", {}).get("equivalent")
-            ax.text(1.02, yi, f"{r['mean']:+.4f}\n[{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}]"
-                    + ("\nequivalent" if eq else ""), transform=ax.get_yaxis_transform(), fontsize=5.8, va="center")
+            lab += f"\n{r['mean']:+.4f} [{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}]" + ("\nequivalent" if eq else "")
+        labels.append(lab.replace("-0.", "−0."))
     ax.set_yticks(range(len(contrasts))[::-1])
-    ax.set_yticklabels([c.replace("-", " − ").replace("none", "none").title() for c in contrasts], fontsize=6.5)
-    ax.set_xlabel("Paired difference in test volumetric Dice"); _grid(ax, "x")
+    ax.set_yticklabels(labels, fontsize=FS, linespacing=1.1)
+    ax.tick_params(axis="x", labelsize=FS)
+    ax.set_xlabel("Paired difference in test volumetric Dice", fontsize=8); _grid(ax, "x")
     ax.set_title(title, fontsize=8, loc="left")
     return _out(fig, name)
 
@@ -166,7 +175,8 @@ def fig_patient_scatter(V_a, V_b, unit, a="quantum", b="classical", name="fig_pa
     from .stats import per_patient_paired
     plt = _style()
     x, y = per_patient_paired(V_b, V_a, unit)
-    fig, ax = plt.subplots(figsize=(2.6, 2.6))
+    fig, ax = plt.subplots(figsize=(2.7, 2.7), layout="constrained")
+    ax.tick_params(labelsize=FS)
     ax.plot([0, 1], [0, 1], color=INK2, lw=0.6, ls="--")
     ax.scatter(x, y, s=10, color=COL[a], marker=MARK[a], alpha=0.8, lw=0)
     ax.set_xlabel(f"{NAME[b]} bottleneck: patient Dice"); ax.set_ylabel(f"{NAME[a]} bottleneck: patient Dice")
@@ -179,7 +189,8 @@ def fig_patient_scatter(V_a, V_b, unit, a="quantum", b="classical", name="fig_pa
 def fig_scale(e2):
     plt = _style()
     keys = [k for k in ("q4l2", "q4l8", "q8l4", "q12l4") if k in e2 and e2[k]["vol"].get("n")]
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    fig, ax = plt.subplots(figsize=(COLW, 2.45), layout="constrained")
+    ax.tick_params(labelsize=FS)
     for i, k in enumerate(keys):
         q = int(k[1:].split("l")[0])
         r = e2[k][f"minus_classical{q}"]
@@ -191,7 +202,7 @@ def fig_scale(e2):
             ax.plot(i, r["mean"], "o", color="white", mec=INK, ms=4.5)
     ax.axhline(0, color=INK2, lw=0.6, ls="--")
     ax.set_xticks(range(len(keys)))
-    ax.set_xticklabels([f"{k[1:].split('l')[0]} qubits\n{k.split('l')[1]} layers" for k in keys], fontsize=6.5)
+    ax.set_xticklabels([f"{k[1:].split('l')[0]} qubits\n{k.split('l')[1]} layers" for k in keys], fontsize=FS)
     ax.set_ylabel("Quantum − width-matched classical\n(test volumetric Dice)"); _grid(ax)
     ax.set_title("Larger circuits, paired by seed (95 % CI)", fontsize=8, loc="left")
     return _out(fig, "fig_scale")
@@ -229,7 +240,7 @@ def fig_examples(models, examples, cache_name="brats", name="fig_examples"):
     c = data.load_cache(cache_name)
     variants = [v for v in ("quantum", "classical", "none") if v in models]
     ncol = 2 + len(variants)
-    fig, axes = plt.subplots(len(examples), ncol, figsize=(1.25 * ncol, 1.3 * len(examples)))
+    fig, axes = plt.subplots(len(examples), ncol, figsize=(TEXTW, TEXTW / ncol * len(examples) * 1.02 + 0.25))
     axes = np.atleast_2d(axes)
     for r, ex in enumerate(examples):
         img = np.asarray(c["images"][ex["idx"]], np.float32) / 255
@@ -247,11 +258,11 @@ def fig_examples(models, examples, cache_name="brats", name="fig_examples"):
             ax.imshow(img[..., 0], cmap="gray")
             ax.imshow(np.ma.masked_where(~pr, pr), cmap="winter", alpha=0.55)
             ax.contour(gt, levels=[0.5], colors="white", linewidths=0.5)
-            ax.text(3, 12, f"{dice:.2f}", color="white", fontsize=6, fontweight="bold")
+            ax.text(3, 14, f"{dice:.2f}", color="white", fontsize=FS, fontweight="bold")
         axes[r, 0].set_ylabel(f"{'Typical' if ex['kind'] == 'typical' else 'Failure'}\npt {ex['patient']} "
-                              f"({ex['patient_dice']:.2f})", fontsize=6)
+                              f"({ex['patient_dice']:.2f})", fontsize=FS)
     for k, t in enumerate(["FLAIR", "Ground truth"] + [NAME[v] for v in variants]):
-        axes[0, k].set_title(t, fontsize=7)
+        axes[0, k].set_title(t, fontsize=8)
     for ax in axes.ravel():
         ax.set_xticks([]); ax.set_yticks([])
         for s in ax.spines.values():
