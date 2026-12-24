@@ -79,7 +79,7 @@ def fig_split_diagram(n_patients=369, n_test=74, pool_val_frac=0.15):
             rng = np.random.default_rng(0)
             ax.vlines(rng.uniform(2, n_pool - 2, 60), 0.13, 0.22, color="#eb6834", lw=0.6)
         ax.text(0, 0.88, title, fontsize=8, ha="left", va="center", color=INK)
-    fig.text(0.01, 0.005, "Orange ticks: validation slices taken from training patients.", fontsize=FS,
+    fig.text(0.01, 0.005, "Orange ticks (schematic): validation slices taken from training patients.", fontsize=FS,
              color=INK2, ha="left", va="bottom")
     return _out(fig, "fig_split_diagram")
 
